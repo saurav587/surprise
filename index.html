@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surprise✨</title>
+    <style>
+        /* Stylish Fonts Load */
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Pacifico&family=Playfair+Display:ital,wght@1,600&family=Quicksand:wght@500;700&display=swap');
+
+        body, html { 
+            margin: 0; padding: 0; width: 100%; height: 100%; 
+            overflow: hidden; background: #000; font-family: 'Quicksand', sans-serif; 
+        }
+
+        /* --- Home Screen: Premium Look --- */
+        #home-screen {
+            position: fixed; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, #fff0f5 0%, #fecfef 100%);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 100; transition: all 1.5s cubic-bezier(0.65, 0, 0.35, 1);
+        }
+
+        .floating-element {
+            position: absolute; color: #ffb3c1; opacity: 0.6;
+            animation: floatUp 7s infinite linear; z-index: 1; pointer-events: none;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(110vh) scale(0.5) rotate(0deg); opacity: 0; }
+            30% { opacity: 0.8; }
+            100% { transform: translateY(-20vh) scale(1.4) rotate(360deg); opacity: 0; }
+        }
+
+        .moon-container {
+            position: relative; width: 220px; height: 220px;
+            display: flex; justify-content: center; align-items: center;
+            cursor: pointer; z-index: 110;
+        }
+
+        .moon {
+            position: absolute; width: 160px; height: 160px;
+            background: #fff; border-radius: 50%;
+            box-shadow: 0 0 50px #fff, inset -15px -15px 40px rgba(255,182,193,0.4);
+            animation: moonPulse 2s infinite ease-in-out alternate;
+        }
+
+        @keyframes moonPulse {
+            from { transform: scale(1); box-shadow: 0 0 30px #fff; }
+            to { transform: scale(1.08); box-shadow: 0 0 90px rgba(255,255,255,0.8); }
+        }
+
+        .letter-icon { font-size: 85px; z-index: 120; pointer-events: none; filter: drop-shadow(0 5px 15px rgba(0,0,0,0.1)); }
+        
+        #hint-text { 
+            font-family: 'Dancing Script', cursive; color: #ff4d6d; 
+            margin-top: 40px; font-size: 32px; z-index: 110; 
+            letter-spacing: 1px;
+        }
+
+        /* --- Surprise World: 3D Universe --- */
+        #world-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: none; background: #000; }
+        
+        #shayari-container {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 95%; text-align: center; z-index: 25; pointer-events: none;
+        }
+
+        .shayari-text {
+            color: #fff; 
+            font-family: 'Playfair Display', serif; /* Stylish yet readable */
+            font-style: italic;
+            font-size: 24px; margin: 12px 0; opacity: 0; 
+            transition: opacity 1s ease, transform 1s ease;
+            text-shadow: 0 0 10px rgba(255, 0, 119, 0.8), 0 0 20px rgba(255, 0, 119, 0.5);
+            transform: translateY(10px);
+        }
+
+        .show-line { opacity: 1; transform: translateY(0); }
+
+        #final-msg {
+            position: absolute; bottom: 8%; width: 100%;
+            color: white; font-family: 'Pacifico', cursive; font-size: 34px;
+            opacity: 0; transition: opacity 3s ease; text-align: center;
+            text-shadow: 0 0 20px #fff, 0 0 40px #ff00ff;
+        }
+
+        canvas { display: block; filter: saturate(1.5) contrast(1.1); }
+    </style>
+</head>
+<body>
+
+    <div id="home-screen">
+        <div id="decoration-box"></div>
+        <div class="moon-container" id="moonBtn">
+            <div class="moon"></div>
+            <span class="letter-icon">💌</span>
+        </div>
+        <p id="hint-text">Touch the moon💌..💕</p>
+    </div>
+
+    <div id="world-container">
+        <div id="shayari-container">
+            <p class="shayari-text" id="l1">ARZ KIYA H...</p>
+            <p class="shayari-text" id="l2">Sundar Saksham Nari Lagti Ho,</p>
+            <p class="shayari-text" id="l3">U Kitni PYARI Lagti Ho...</p>
+            <p class="shayari-text" id="l4">Hum Aapko Yun Hi JannaT Nhi kehte,</p>
+            <p class="shayari-text" id="l5">Aap ek JannaT JannaT Se PYARI Lagti Ho! 🫰🏻🫶🏻😜</p>
+        </div>
+        <div id="final-msg">I Missi U🤍 </div>
+        <canvas id="universeCanvas"></canvas>
+    </div>
+
+    <script>
+        // 1. Home Screen Decoration (Attractive & Dense)
+        const decoBox = document.getElementById('decoration-box');
+        const icons = ['🌸','💕'];
+        for(let i=0; i<35; i++) {
+            let h = document.createElement('div');
+            h.className = 'floating-element';
+            h.innerHTML = icons[Math.floor(Math.random()*icons.length)];
+            h.style.left = Math.random() * 100 + 'vw';
+            h.style.fontSize = (Math.random() * 25 + 15) + 'px';
+            h.style.animationDuration = (Math.random() * 4 + 4) + 's';
+            h.style.animationDelay = Math.random() * 6 + 's';
+            decoBox.appendChild(h);
+        }
+
+        // 2. Transition Logic
+        const moonBtn = document.getElementById('moonBtn');
+        const home = document.getElementById('home-screen');
+        const world = document.getElementById('world-container');
+
+        moonBtn.onclick = () => {
+            home.style.transform = "scale(10) rotate(30deg)";
+            home.style.opacity = "0";
+            setTimeout(() => {
+                home.style.display = "none";
+                world.style.display = "block";
+                startSmoothUniverse();
+            }, 1200);
+        };
+
+        // 3. Ultra-Smooth 3D Engine
+        function startSmoothUniverse() {
+            const canvas = document.getElementById('universeCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            let stars = [];
+            let frame = 0;
+            let showHeart = false;
+
+            class Star {
+                constructor() {
+                    this.phi = Math.random() * Math.PI * 2;
+                    this.theta = Math.random() * Math.PI;
+                    this.speed = Math.random() * 0.008 + 0.004; // Slower for smoothness
+                    this.size = Math.random() * 2.2 + 0.8;
+                    this.color = "hsl(" + (Math.random() * 60 + 310) + ", 100%, 80%)";
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height;
+                }
+
+                update() {
+                    let tx, ty, tz;
+                    let radius = Math.min(canvas.width, canvas.height) / 2.5;
+                    let t = frame * this.speed;
+
+                    if (!showHeart) {
+                        // Smooth Sphere
+                        tx = radius * Math.sin(this.theta) * Math.cos(this.phi + t);
+                        ty = radius * Math.sin(this.theta) * Math.sin(this.phi + t);
+                        tz = radius * Math.cos(this.theta);
+                    } else {
+                        // High Definition 3D Heart
+                        let it = this.phi + t;
+                        let hX = 16 * Math.pow(Math.sin(it), 3);
+                        let hY = -(13 * Math.cos(it) - 5 * Math.cos(2*it) - 2 * Math.cos(3*it) - Math.cos(4*it));
+                        let scale = radius / 18;
+                        
+                        tx = hX * scale * Math.cos(this.theta * 0.2);
+                        ty = hY * scale;
+                        tz = hX * scale * Math.sin(this.theta * 0.2);
+                    }
+
+                    // Smooth Projection Math
+                    let p = 600 / (600 + tz);
+                    let fx = canvas.width/2 + tx * p;
+                    let fy = canvas.height/2 + ty * p;
+
+                    // lerp for smooth motion
+                    this.x += (fx - this.x) * 0.08;
+                    this.y += (fy - this.y) * 0.08;
+
+                    ctx.fillStyle = this.color;
+                    ctx.shadowBlur = 12 * p;
+                    ctx.shadowColor = this.color;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size * p, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                }
+            }
+
+            for(let i=0; i<550; i++) stars.push(new Star());
+
+            function animate() {
+                // Clear with tail effect
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.12)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                stars.forEach(s => s.update());
+                frame++;
+                
+                if (frame === 100) showHeart = true;
+                
+                // Shayari Sequence with new Smooth Classes
+                if (frame === 180) {
+                    for(let i=1; i<=5; i++) {
+                        setTimeout(() => {
+                            const el = document.getElementById('l'+i);
+                            if(el) el.classList.add('show-line');
+                        }, i * 1900); 
+                    }
+                }
+                
+                if (frame === 850) document.getElementById('final-msg').style.opacity = "1";
+
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        window.addEventListener('resize', () => {
+            const canvas = document.getElementById('universeCanvas');
+            if(canvas) {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+        });
+    </script>
+</body>
+</html>
